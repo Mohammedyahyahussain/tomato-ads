@@ -1,0 +1,51 @@
+# dbt-style tests. Run with: python build.py  (builds warehouse.duckdb, then runs every test below)
+models:
+  - name: stg_orders
+    columns:
+      - {name: order_id, tests: [unique, not_null]}
+  - name: dim_date
+    columns:
+      - {name: date, tests: [unique, not_null]}
+      - {name: week_num, tests: [not_null, {accepted_range: {min: 1, max: 26}}]}
+  - name: dim_city
+    columns:
+      - {name: city, tests: [unique, not_null]}
+      - {name: rollout_cohort, tests: [{accepted_values: {values: [early, late]}}]}
+  - name: dim_restaurant
+    columns:
+      - {name: restaurant_id, tests: [unique, not_null]}
+      - {name: city, tests: [not_null, {relationships: {to: dim_city, field: city}}]}
+  - name: dim_campaign
+    columns:
+      - {name: campaign_id, tests: [unique, not_null]}
+      - {name: restaurant_id, tests: [not_null, {relationships: {to: dim_restaurant, field: restaurant_id}}]}
+  - name: fct_orders
+    columns:
+      - {name: order_id, tests: [unique, not_null]}
+      - {name: restaurant_id, tests: [not_null, {relationships: {to: dim_restaurant, field: restaurant_id}}]}
+      - {name: city, tests: [not_null, {relationships: {to: dim_city, field: city}}]}
+      - {name: order_date, tests: [not_null, {relationships: {to: dim_date, field: date}}]}
+      - {name: status, tests: [{accepted_values: {values: [delivered, cancelled, payment_failed]}}]}
+      - {name: gmv_inr, tests: [not_null, {accepted_range: {min: 0}}]}
+      - {name: attributed_click_id, tests: [{relationships: {to: fct_ad_clicks, field: click_id}}]}
+  - name: fct_ad_clicks
+    columns:
+      - {name: click_id, tests: [unique, not_null]}
+      - {name: campaign_id, tests: [not_null, {relationships: {to: dim_campaign, field: campaign_id}}]}
+      - {name: cost_inr, tests: [not_null, {accepted_range: {min: 0}}]}
+  - name: fct_ad_impressions
+    columns:
+      - {name: campaign_id, tests: [not_null, {relationships: {to: dim_campaign, field: campaign_id}}]}
+    tests:
+      - {unique_combination: [campaign_id, date]}
+      - {expression: "viewable_impressions <= impressions"}
+  - name: fct_sessions
+    tests:
+      - {unique_combination: [city, date, platform, app_version]}
+  - name: agg_city_day
+    tests:
+      - {unique_combination: [city, date]}
+      - {expression: "delivered_orders <= order_attempts"}
+  - name: agg_restaurant_week
+    tests:
+      - {unique_combination: [restaurant_id, week_num]}
