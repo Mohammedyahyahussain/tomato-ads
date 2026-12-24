@@ -1,0 +1,25 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Restaurant view</title><link rel="stylesheet" href="/style.css">
+<script src="/plotly.min.js"></script></head><body>
+<header><a class="brand" href="/">Tomato Ads</a><nav><a href="/ads" id="n-ads">Ads team</a><a href="/restaurant" id="n-res" class="on">Restaurant view</a><a href="/analyst" id="n-ai">AI analyst</a><a href="/report" target="_blank">Executive readout (PDF)</a></nav></header>
+<main>
+<h1>Your Boost results</h1><p class="sub">The restaurant-facing view. It shows what Boost reports (orders after a click) next to an honest estimate of the orders Boost actually added.</p>
+<div class="filters">Restaurant <select id="rid" style="min-width:320px"></select><button onclick="load()">Show</button></div>
+<div id="title" class="callout"></div>
+<div class="grid k6" id="kpis"></div>
+<div class="grid c3" style="margin-top:14px"><div class="card"><h2>Weekly delivered orders: all vs attributed to Boost</h2><div id="weekly" class="chart"></div></div>
+<div class="card"><h2>What your Rs 100 of Boost bought</h2><div id="split" class="chart"></div><p class="note" id="splitnote"></p></div></div>
+<div class="card" style="margin-top:14px"><h2>Your campaigns</h2><table id="cmp_t"></table></div>
+</main>
+<script>
+const inr=v=>v==null?'-':v>=1e5?'Rs '+(v/1e5).toFixed(2)+' L':'Rs '+Math.round(v).toLocaleString('en-IN'),pct=v=>v==null?'-':(v*100).toFixed(2)+'%',x=v=>v==null?'-':v.toFixed(2)+'x',n=v=>v==null?'-':Math.round(v).toLocaleString('en-IN');
+const L={margin:{t:10,r:10,b:40,l:50},font:{family:'Inter,system-ui',size:12},legend:{orientation:'h',y:1.12},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'};
+fetch('/api/restaurants').then(r=>r.json()).then(rs=>{rid.innerHTML=rs.map(r=>`<option value="${r.restaurant_id}">${r.city} · ${r.name} (${r.restaurant_id})</option>`).join('');const p=new URLSearchParams(location.search).get('id');if(p)rid.value=p;load()});
+function load(){fetch('/api/dash/restaurant?restaurant_id='+rid.value).then(r=>r.json()).then(d=>{const k=d.kpis,i=d.info;
+title.innerHTML=`<b>${i.name}</b> · ${i.city} · ${i.cuisine} · rating ${i.rating} · Boost available from ${i.boost_launch_date.slice(0,10)}`;
+kpis.innerHTML=[['You spent',inr(k.spend),'avg in '+i.city+': '+inr(d.city_avg_spend)],['Clicks',n(k.clicks),'CTR '+pct(k.ctr)],['Orders after a click',n(k.attributed_orders),'within 24h, delivered'],['Reported ROAS',x(k.naive_roas),'GMV after a click / spend','warn'],['Estimated extra GMV',inr(k.est_incremental_gmv),'orders you would not have got','hl'],['Estimated true ROAS',x(k.est_incremental_roas),'extra GMV / spend','hl']]
+.map(a=>`<div class="card kpi ${a[3]||''}"><div class="l">${a[0]}</div><div class="v">${a[1]}</div><div class="n">${a[2]}</div></div>`).join('');
+const w=d.weekly;Plotly.newPlot('weekly',[{x:w.map(r=>r.week_num),y:w.map(r=>r.delivered_orders),name:'All delivered orders',type:'bar',marker:{color:'#cbd2d9'}},{x:w.map(r=>r.week_num),y:w.map(r=>r.attributed_orders),name:'Orders after a Boost click',type:'bar',marker:{color:'#d6303f'}}],{...L,barmode:'overlay',xaxis:{title:'Week'}},{displayModeBar:false,responsive:true});
+const inc=k.est_incremental_roas*100,att=k.naive_roas*100;Plotly.newPlot('split',[{type:'bar',x:['Reported GMV','Truly extra GMV'],y:[att,inc],marker:{color:['#9aa5b1','#2e86de']},text:[inr(att),inr(inc)],textposition:'outside'}],{...L,yaxis:{title:'Rs per Rs 100 spent',range:[0,Math.max(att,110)*1.2]},shapes:[{type:'line',xref:'paper',x0:0,x1:1,y0:100,y1:100,line:{dash:'dash',color:'#d6303f'}}]},{displayModeBar:false,responsive:true});
+splitnote.textContent=`Across Tomato's rollout experiment, about ${(k.incremental_share*100).toFixed(0)}% of the GMV that follows a Boost click is truly extra; the rest are customers who would have ordered from you anyway. Your estimate applies that share to your own clicks, so treat it as a guide, not an exact number. The red line is break-even (Rs 100 back per Rs 100 spent).`;
+document.getElementById('cmp_t').innerHTML='<tr><th>Campaign</th><th>Objective</th><th>Start</th><th>End</th><th class="r">CPC bid</th><th class="r">Daily budget</th></tr>'+d.campaigns.map(c=>`<tr><td>${c.campaign_id}</td><td>${c.objective}</td><td>${c.start_date.slice(0,10)}</td><td>${c.end_date.slice(0,10)}</td><td class="r">Rs ${c.cpc_bid_inr}</td><td class="r">Rs ${c.daily_budget_inr}</td></tr>`).join('');})}
+</script></body></html>

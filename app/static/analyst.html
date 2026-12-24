@@ -1,0 +1,26 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AI analyst</title><link rel="stylesheet" href="/style.css">
+<script src="/plotly.min.js"></script>
+<style>.msg{margin:12px 0}.me{text-align:right}.me span{display:inline-block;background:var(--red);color:#fff;padding:8px 12px;border-radius:12px 12px 2px 12px}
+.bot{background:#fff;border:1px solid var(--line);border-radius:10px;padding:12px 14px}.bot .val{font-size:20px;font-weight:700;margin:6px 0}
+pre{background:#0f1720;color:#d9e2ec;padding:10px;border-radius:8px;overflow:auto;font-size:12px;white-space:pre-wrap}.ex button{margin:0 6px 6px 0}</style></head><body>
+<header><a class="brand" href="/">Tomato Ads</a><nav><a href="/ads" id="n-ads">Ads team</a><a href="/restaurant" id="n-res">Restaurant view</a><a href="/analyst" id="n-ai" class="on">AI analyst</a><a href="/report" target="_blank">Executive readout (PDF)</a></nav></header>
+<main style="max-width:900px">
+<h1>AI analyst</h1><p class="sub">Ask about Boost, orders or GMV in plain English. Every answer comes with the number, a chart where it helps, and the SQL it ran. It is read-only and asks back when a question is unclear.</p>
+<div class="ex" id="ex"></div>
+<div id="log"></div>
+<div style="display:flex;gap:8px;position:sticky;bottom:0;background:var(--bg);padding:12px 0"><input id="qq" style="flex:1" placeholder="e.g. Which city has the highest CTR?" onkeydown="if(event.key=='Enter')go()"><button onclick="go()">Ask</button></div>
+<p class="note">API for automated tests: <code>POST /api/ask</code> with <code>{"question": "..."}</code> returns <code>{"answer", "value", "sql"}</code>.</p>
+</main>
+<script>
+const EX=["What is the ROAS of Boost the way sales measures it?","What is the incremental ROAS?","Which city has the highest CTR?","Weekly GMV trend in Kolkata","Why did GMV drop in Kolkata in week 21?","Top 5 restaurants by ad spend","What is our revenue?","Delete all cancelled orders"];
+ex.innerHTML=EX.map(e=>`<button class="ghost" onclick="qq.value=this.textContent;go()">${e}</button>`).join('');
+let i=0;function esc(s){return String(s).replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]))}
+function go(){const q=qq.value.trim();if(!q)return;qq.value='';const id='c'+(i++);
+log.insertAdjacentHTML('beforeend',`<div class="msg me"><span>${esc(q)}</span></div><div class="msg bot" id="${id}">Thinking...</div>`);
+fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:q})}).then(r=>r.json()).then(d=>{const el=document.getElementById(id);
+const tag=d.kind=='refuse'?'<span class="pill">refused: read-only</span>':d.kind=='clarify'?'<span class="pill">needs clarification</span>':'';
+const v=d.value==null?'':(typeof d.value=='number'?(Math.abs(d.value)<1&&d.value!=0?d.value.toFixed(4):d.value.toLocaleString('en-IN')):esc(d.value));
+el.innerHTML=`${tag}${v!==''?`<div class="val">${v}</div>`:''}<div>${esc(d.answer)}</div>${d.chart?`<div id="${id}g" class="chart" style="height:260px"></div>`:''}${d.sql?`<details style="margin-top:8px"><summary class="note">SQL it ran</summary><pre>${esc(d.sql)}</pre></details>`:''}`;
+if(d.chart)Plotly.newPlot(id+'g',[{x:d.chart.x,y:d.chart.y,type:d.chart.type=='line'?'scatter':'bar',mode:'lines+markers',marker:{color:'#d6303f'}}],{margin:{t:10,r:10,b:50,l:60},font:{size:11},paper_bgcolor:'rgba(0,0,0,0)',plot_bgcolor:'rgba(0,0,0,0)'},{displayModeBar:false,responsive:true});
+el.scrollIntoView({behavior:'smooth'})}).catch(e=>{document.getElementById(id).textContent='Error: '+e})}
+</script></body></html>

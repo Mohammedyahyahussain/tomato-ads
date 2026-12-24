@@ -1,0 +1,21 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Tomato Ads: is Boost incremental?</title><link rel="stylesheet" href="/style.css"></head><body>
+<header><a class="brand" href="/">Tomato Ads</a><nav><a href="/ads" id="n-ads">Ads team</a><a href="/restaurant" id="n-res">Restaurant view</a><a href="/analyst" id="n-ai">AI analyst</a><a href="/report" target="_blank">Executive readout (PDF)</a></nav></header>
+<main>
+<h1>Is restaurant advertising actually incremental?</h1>
+<p class="sub">Six months of Tomato data (6 Apr to 4 Oct 2026, 9 cities, about 1.6M rows). Boost launched in 4 cities on 1 Jun and in 5 more on 27 Jul, which works as a natural experiment.</p>
+<div class="grid k4" id="k"></div>
+<div class="callout" style="margin-top:16px"><b>The answer:</b> Boost works, but far less than sales says. Sales' 3.1x ROAS counts every order with a click in the previous 24h. The rollout experiment shows that only about <b>1 in 6</b> of those orders is truly extra (would not have happened without Boost): <b>incremental ROAS is about 0.4-0.5x</b>. Separately, the week-21 GMV dip was a broken Android release in Kolkata, not rain.</div>
+<div class="grid c2">
+ <a class="card" href="/ads" style="text-decoration:none;color:inherit"><h2>Ads team dashboard</h2><p class="note">Spend, CTR, conversion, naive vs incremental ROAS, by city, cuisine and campaign, with filters.</p></a>
+ <a class="card" href="/restaurant" style="text-decoration:none;color:inherit"><h2>Restaurant view</h2><p class="note">What a restaurant sees: its spend, attributed orders and an honest estimate of the orders Boost really added.</p></a>
+ <a class="card" href="/analyst" style="text-decoration:none;color:inherit"><h2>AI analyst</h2><p class="note">Ask in plain English. It answers with the number, a chart and the SQL. Read-only, and it asks when a question is unclear. API: <code>POST /api/ask</code></p></a>
+ <a class="card" href="/report" target="_blank" style="text-decoration:none;color:inherit"><h2>Executive readout</h2><p class="note">Two-page readout, CFO memo and the answers to the 15 business questions (PDF).</p></a>
+</div>
+<div class="grid c3" style="margin-top:14px"><div class="card"><h2>Week-21 dip: Kolkata GMV by day</h2><img src="/figures/kolkata_daily.png" style="width:100%"><p class="note">Android app 7.4.0 (Kolkata only, 24-29 Aug) broke UPI payments: 64% of UPI attempts failed. Traffic and basket size were normal. Hotfix 7.4.1 on 30 Aug. About 590 lost orders, Rs 3.3-4.6 lakh GMV. Rain was heavy that week too, but rain normally raises orders.</p></div>
+<div class="card"><h2>Anomaly alerts (back-tested)</h2><div id="al" style="max-height:330px;overflow:auto"></div><p class="note">Daily payment-failure rate per city vs its trailing 28 days (robust z-score above 4). It would have flagged Kolkata on 24 Aug, the first day of the bad release.</p></div></div>
+</main>
+<script>
+fetch('/api/dash/ads').then(r=>r.json()).then(d=>{const k=d.kpis;const f=(v,u)=>u=='x'?v.toFixed(2)+'x':u=='%'?(v*100).toFixed(2)+'%':'Rs '+(v/1e5).toFixed(1)+' lakh';
+document.getElementById('k').innerHTML=[['Ad spend',f(k.spend),'Jun-Oct 2026, 411 advertisers'],['Naive ROAS (sales)',f(k.naive_roas,'x'),'24h last-click'],['Incremental ROAS',f(k.incremental_roas,'x'),'95% CI '+k.incremental_roas_ci.map(x=>x.toFixed(2)).join('-')+'x, early cities'],['Incremental ROAS (replication)',f(k.incremental_roas_late,'x'),'late cities']].map((a,i)=>`<div class="card kpi ${i==2||i==3?'hl':''}"><div class="l">${a[0]}</div><div class="v">${a[1]}</div><div class="n">${a[2]}</div></div>`).join('')})
+fetch('/api/alerts').then(r=>r.json()).then(a=>{al.innerHTML='<table><tr><th>Date</th><th>City</th><th>Metric</th><th class="r">Value</th><th class="r">Usual</th></tr>'+a.alerts.map(x=>`<tr><td>${x.date}</td><td>${x.city}</td><td>${x.metric}</td><td class="r">${(x.value*100).toFixed(1)}%</td><td class="r">${(x.baseline*100).toFixed(1)}%</td></tr>`).join('')+'</table>'})
+</script></body></html>
