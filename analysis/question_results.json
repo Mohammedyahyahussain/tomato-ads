@@ -1,0 +1,187 @@
+{
+  "q01_total_gmv": [
+    {
+      "total_gmv_inr": 440228493.0
+    }
+  ],
+  "q02_restaurants_ran_boost": [
+    {
+      "restaurants_ran_boost": 411
+    }
+  ],
+  "q03_overall_ctr": [
+    {
+      "ctr_served": 0.022936637,
+      "ctr_viewable": 0.0352411723
+    }
+  ],
+  "q04_click_to_order": [
+    {
+      "click_conversion_rate": 0.0523015309
+    }
+  ],
+  "q05_total_spend": [
+    {
+      "ad_spend_inr": 7770833.479999971,
+      "ad_spend_inr_incl_invalid": 7774394.02000007
+    }
+  ],
+  "q06_sales_roas": [
+    {
+      "sales_roas": 3.1135313943,
+      "sales_roas_net_of_discount": 3.0105258413
+    }
+  ],
+  "q07_city_highest_ctr": [
+    {
+      "city": "Ahmedabad",
+      "ctr": 0.0332799945
+    },
+    {
+      "city": "Mumbai",
+      "ctr": 0.0280244958
+    },
+    {
+      "city": "Chennai",
+      "ctr": 0.0272204525
+    },
+    {
+      "city": "Kolkata",
+      "ctr": 0.0263746925
+    },
+    {
+      "city": "Hyderabad",
+      "ctr": 0.0227292149
+    },
+    {
+      "city": "Jaipur",
+      "ctr": 0.0225334949
+    },
+    {
+      "city": "Pune",
+      "ctr": 0.0195476144
+    },
+    {
+      "city": "Bengaluru",
+      "ctr": 0.0186994582
+    },
+    {
+      "city": "Delhi",
+      "ctr": 0.0182421124
+    }
+  ],
+  "q08_cuisine_conversion": [
+    {
+      "cuisine": "Pizza",
+      "clicks": 106470,
+      "conversion_rate": 0.0595285057
+    },
+    {
+      "cuisine": "Street Food",
+      "clicks": 106354,
+      "conversion_rate": 0.0573180134
+    },
+    {
+      "cuisine": "Chinese",
+      "clicks": 89521,
+      "conversion_rate": 0.0530713464
+    },
+    {
+      "cuisine": "Healthy",
+      "clicks": 108343,
+      "conversion_rate": 0.0522322624
+    },
+    {
+      "cuisine": "South Indian",
+      "clicks": 76566,
+      "conversion_rate": 0.0520466003
+    },
+    {
+      "cuisine": "Desserts",
+      "clicks": 98307,
+      "conversion_rate": 0.0502710895
+    },
+    {
+      "cuisine": "North Indian",
+      "clicks": 113846,
+      "conversion_rate": 0.0484953358
+    },
+    {
+      "cuisine": "Biryani",
+      "clicks": 105101,
+      "conversion_rate": 0.0455276353
+    }
+  ],
+  "q09_aov_boost_vs_not": [
+    {
+      "is_advertiser": false,
+      "is_post_launch": false,
+      "delivered_orders": 199148,
+      "aov_inr": 565.9326932733
+    },
+    {
+      "is_advertiser": true,
+      "is_post_launch": false,
+      "delivered_orders": 160021,
+      "aov_inr": 584.5717937021
+    },
+    {
+      "is_advertiser": false,
+      "is_post_launch": true,
+      "delivered_orders": 224917,
+      "aov_inr": 573.916235767
+    },
+    {
+      "is_advertiser": true,
+      "is_post_launch": true,
+      "delivered_orders": 182889,
+      "aov_inr": 573.5547135148
+    }
+  ],
+  "q10_kolkata_lowest_week": [
+    {
+      "week_num": 21,
+      "week_start": "2026-08-24T00:00:00.000",
+      "gmv": 1498844.0,
+      "prev_week_gmv": 1895020.0,
+      "change_inr": -396176.0,
+      "change_pct": -0.2090616458
+    }
+  ],
+  "q11_cancel_payment_fail": [
+    {
+      "cancelled_share": 0.0394859194,
+      "payment_failed_share": 0.0158879713,
+      "order_attempts": 811935
+    }
+  ],
+  "q12_top_spender": [
+    {
+      "restaurant_id": "RCHE093",
+      "name": "Che Street Food Kitchen 93",
+      "city": "Chennai",
+      "spend_inr": 40734.36
+    }
+  ],
+  "q13_top10pct_share": [
+    {
+      "top10pct_share": 0.192587416,
+      "advertisers_in_top10pct": 42.0,
+      "advertisers": 411
+    }
+  ],
+  "q14_india_wk21_vs_wk20": [
+    {
+      "wk20_gmv": 17249386.0,
+      "wk21_gmv": 17364122.0,
+      "change_inr": 114736.0,
+      "change_pct": 0.0066515991
+    }
+  ],
+  "q15_click_then_order_customers": [
+    {
+      "customers_24h": 34356,
+      "customers_any_time_after": 42945
+    }
+  ]
+}
