@@ -1,0 +1,144 @@
+{
+  "city_change_wk21_vs_wk20": {
+    "Kolkata": -0.2091,
+    "Bengaluru": -0.0381,
+    "Hyderabad": -0.0163,
+    "Chennai": 0.0005,
+    "Delhi": 0.0374,
+    "Ahmedabad": 0.0399,
+    "Jaipur": 0.0439,
+    "Mumbai": 0.0975,
+    "Pune": 0.105
+  },
+  "kolkata": {
+    "wk20_gmv": 1895020.0,
+    "wk21_gmv": 1498844.0,
+    "change_inr": -396176.0,
+    "change_pct": -0.2090616457873795,
+    "wk20": {
+      "sessions": 19664,
+      "conversion": 0.17005695687550854,
+      "aov": 566.6925837320574,
+      "payment_failed": 53
+    },
+    "wk21": {
+      "sessions": 19382,
+      "conversion": 0.13951088638943349,
+      "aov": 554.3062130177515,
+      "payment_failed": 648
+    },
+    "log_decomposition": {
+      "traffic": -0.014444752511320666,
+      "conversion": -0.19799078453041682,
+      "aov": -0.022099711201387293
+    },
+    "share_of_drop": {
+      "traffic": 0.06158883417108758,
+      "conversion": 0.8441834905991399,
+      "aov": 0.09422767522977278
+    }
+  },
+  "kolkata_wk21_by_app_version": [
+    {
+      "platform": "android",
+      "app_version": "7.3.5",
+      "sessions": 2578.0,
+      "attempts": 471,
+      "delivered": 447,
+      "payment_failed": 5,
+      "gmv": 242034.0,
+      "conversion": 0.1734,
+      "payment_fail_rate": 0.0106
+    },
+    {
+      "platform": "android",
+      "app_version": "7.4.0",
+      "sessions": 7606.0,
+      "attempts": 1374,
+      "delivered": 710,
+      "payment_failed": 618,
+      "gmv": 397428.0,
+      "conversion": 0.0933,
+      "payment_fail_rate": 0.4498
+    },
+    {
+      "platform": "android",
+      "app_version": "7.4.1",
+      "sessions": 2032.0,
+      "attempts": 373,
+      "delivered": 349,
+      "payment_failed": 6,
+      "gmv": 202305.0,
+      "conversion": 0.1718,
+      "payment_fail_rate": 0.0161
+    },
+    {
+      "platform": "ios",
+      "app_version": "7.3.4",
+      "sessions": 5725.0,
+      "attempts": 1011,
+      "delivered": 952,
+      "payment_failed": 17,
+      "gmv": 527252.0,
+      "conversion": 0.1663,
+      "payment_fail_rate": 0.0168
+    },
+    {
+      "platform": "web",
+      "app_version": "web",
+      "sessions": 1441.0,
+      "attempts": 256,
+      "delivered": 246,
+      "payment_failed": 2,
+      "gmv": 129825.0,
+      "conversion": 0.1707,
+      "payment_fail_rate": 0.0078
+    }
+  ],
+  "app_740_fail_rate_by_payment_method": {
+    "UPI": 0.6447,
+    "COD": 0.0419,
+    "card": 0.0247,
+    "wallet": 0.0095
+  },
+  "android_other_versions_fail_rate_by_payment_method": {
+    "wallet": 0.0148,
+    "card": 0.0149,
+    "COD": 0.0157,
+    "UPI": 0.0145
+  },
+  "app_740_live_dates": [
+    "2026-08-24",
+    "2026-08-29"
+  ],
+  "app_741_hotfix_date": "2026-08-30",
+  "app_740_only_in_cities": [
+    "Kolkata"
+  ],
+  "impact": {
+    "method_a_counterfactual_conversion": {
+      "android_wk20_conversion": 0.17083541770885444,
+      "sessions_on_740": 7606.0,
+      "expected_delivered": 1299.3741870935469,
+      "actual_delivered": 710.0,
+      "lost_orders": 589.3741870935469,
+      "lost_gmv_inr": 329906.7668003017
+    },
+    "method_b_other_cities_trend": {
+      "other_cities_wk21_vs_wk20": 0.0332747050578317,
+      "expected_kolkata_wk21_gmv": 1958076.2315786923,
+      "shortfall_inr": 459232.2315786923
+    }
+  },
+  "rain_check": {
+    "kolkata_wk21_rain_mm": 240.69999999999996,
+    "kolkata_wk19_rain_mm": 150.0,
+    "kolkata_wk19_gmv_change_vs_wk18": 0.03708581689044066,
+    "rain_effect_pct_gmv_per_10mm": 0.011050482010678042,
+    "rain_effect_ci95": [
+      0.007597746787696202,
+      0.014515048721530865
+    ],
+    "verdict": "Rain is correlated with the dip in time, but across all 1,638 city-days rain slightly RAISES GMV, week 19 had heavy rain with no dip, sessions held up, and the drop is only on Android 7.4.0 UPI payments. So rain is not the cause."
+  }
+}

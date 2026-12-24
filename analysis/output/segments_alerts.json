@@ -1,0 +1,298 @@
+{
+  "segments": [
+    {
+      "segment": "rating_band",
+      "value": "3.8 or below",
+      "restaurants": 47,
+      "naive_roas": 2.2899741709488395,
+      "incremental_roas": 0.566395299948628,
+      "ci95": [
+        -0.3710557768983058,
+        1.503846376795562
+      ]
+    },
+    {
+      "segment": "rating_band",
+      "value": "3.9-4.2",
+      "restaurants": 186,
+      "naive_roas": 2.774433180168366,
+      "incremental_roas": 0.5606464727702212,
+      "ci95": [
+        0.11155963419871183,
+        1.0097333113417306
+      ]
+    },
+    {
+      "segment": "rating_band",
+      "value": "above 4.2",
+      "restaurants": 178,
+      "naive_roas": 3.3464530343715517,
+      "incremental_roas": 0.21159793212769368,
+      "ci95": [
+        -0.2821819518456861,
+        0.7053778161010734
+      ]
+    },
+    {
+      "segment": "objective",
+      "value": "orders",
+      "restaurants": 317,
+      "naive_roas": 2.9198898203244363,
+      "incremental_roas": 0.4291934324166937,
+      "ci95": [
+        0.06996208125931279,
+        0.7884247835740744
+      ]
+    },
+    {
+      "segment": "objective",
+      "value": "visibility",
+      "restaurants": 94,
+      "naive_roas": 3.1840857735116033,
+      "incremental_roas": 0.3325969148388765,
+      "ci95": [
+        -0.32409188890157553,
+        0.9892857185793285
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "Biryani",
+      "restaurants": 54,
+      "naive_roas": 3.2214398207901986,
+      "incremental_roas": 0.7523264044434129,
+      "ci95": [
+        -0.18918184649302425,
+        1.69383465537985
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "Chinese",
+      "restaurants": 43,
+      "naive_roas": 3.637101144609223,
+      "incremental_roas": 0.8097548249138564,
+      "ci95": [
+        -0.12707937636930874,
+        1.7465890261970218
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "Desserts",
+      "restaurants": 52,
+      "naive_roas": 1.999322732875664,
+      "incremental_roas": 0.5132844557710299,
+      "ci95": [
+        -0.12127955368888858,
+        1.1478484652309486
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "Healthy",
+      "restaurants": 57,
+      "naive_roas": 3.8872573852282355,
+      "incremental_roas": 0.8796088146393657,
+      "ci95": [
+        -0.14263422950105364,
+        1.901851858779785
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "North Indian",
+      "restaurants": 57,
+      "naive_roas": 2.9128814333904374,
+      "incremental_roas": 0.2969000013173617,
+      "ci95": [
+        -0.4814590304921927,
+        1.075259033126916
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "Pizza",
+      "restaurants": 53,
+      "naive_roas": 4.132201333328415,
+      "incremental_roas": -0.013882041510927973,
+      "ci95": [
+        -1.1488553790342935,
+        1.1210912960124375
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "South Indian",
+      "restaurants": 42,
+      "naive_roas": 2.4294093689611147,
+      "incremental_roas": 0.2317825576352332,
+      "ci95": [
+        -0.6141021174293289,
+        1.0776672326997954
+      ]
+    },
+    {
+      "segment": "cuisine",
+      "value": "Street Food",
+      "restaurants": 53,
+      "naive_roas": 1.7284877941014027,
+      "incremental_roas": -0.04826722836527081,
+      "ci95": [
+        -0.5117739889237485,
+        0.41523953219320675
+      ]
+    }
+  ],
+  "attribution_lag": [
+    {
+      "bucket": "0-1h",
+      "n": 1717,
+      "share": 0.04087122113782433
+    },
+    {
+      "bucket": "1-6h",
+      "n": 8786,
+      "share": 0.20914068079028802
+    },
+    {
+      "bucket": "12-18h",
+      "n": 10568,
+      "share": 0.2515591525827184
+    },
+    {
+      "bucket": "18-24h",
+      "n": 10454,
+      "share": 0.24884551297310165
+    },
+    {
+      "bucket": "6-12h",
+      "n": 10485,
+      "share": 0.2495834325160676
+    }
+  ],
+  "alerts": [
+    {
+      "city": "Chennai",
+      "date": "2026-08-19",
+      "metric": "payment failure rate",
+      "value": 0.02528735632183908,
+      "baseline": 0.013341936249425236,
+      "z": 4.189424101200677
+    },
+    {
+      "city": "Kolkata",
+      "date": "2026-08-24",
+      "metric": "payment failure rate",
+      "value": 0.09523809523809523,
+      "baseline": 0.014162098027984616,
+      "z": 17.215942447533006
+    },
+    {
+      "city": "Kolkata",
+      "date": "2026-08-25",
+      "metric": "payment failure rate",
+      "value": 0.23798076923076922,
+      "baseline": 0.01451737945776694,
+      "z": 45.18261315222918
+    },
+    {
+      "city": "Kolkata",
+      "date": "2026-08-26",
+      "metric": "payment failure rate",
+      "value": 0.2323943661971831,
+      "baseline": 0.01451737945776694,
+      "z": 44.05308456396529
+    },
+    {
+      "city": "Kolkata",
+      "date": "2026-08-27",
+      "metric": "payment failure rate",
+      "value": 0.2540650406504065,
+      "baseline": 0.015012243814762544,
+      "z": 43.37787179937665
+    },
+    {
+      "city": "Kolkata",
+      "date": "2026-08-28",
+      "metric": "payment failure rate",
+      "value": 0.23699421965317918,
+      "baseline": 0.015204526535288348,
+      "z": 37.32432506406926
+    },
+    {
+      "city": "Kolkata",
+      "date": "2026-08-29",
+      "metric": "payment failure rate",
+      "value": 0.2547008547008547,
+      "baseline": 0.016153846153846154,
+      "z": 40.14436363071751
+    },
+    {
+      "city": "Chennai",
+      "date": "2026-08-30",
+      "metric": "payment failure rate",
+      "value": 0.02512562814070352,
+      "baseline": 0.013678601373403643,
+      "z": 4.0131062290123305
+    }
+  ],
+  "app_version_alerts": [
+    {
+      "order_date": "2026-07-22T00:00:00.000",
+      "city": "Delhi",
+      "platform": "web",
+      "app_version": "web",
+      "n": 38,
+      "pf": 0.1052631579
+    },
+    {
+      "order_date": "2026-08-24T00:00:00.000",
+      "city": "Kolkata",
+      "platform": "android",
+      "app_version": "7.4.0",
+      "n": 86,
+      "pf": 0.4418604651
+    },
+    {
+      "order_date": "2026-08-25T00:00:00.000",
+      "city": "Kolkata",
+      "platform": "android",
+      "app_version": "7.4.0",
+      "n": 186,
+      "pf": 0.5053763441
+    },
+    {
+      "order_date": "2026-08-26T00:00:00.000",
+      "city": "Kolkata",
+      "platform": "android",
+      "app_version": "7.4.0",
+      "n": 239,
+      "pf": 0.4058577406
+    },
+    {
+      "order_date": "2026-08-27T00:00:00.000",
+      "city": "Kolkata",
+      "platform": "android",
+      "app_version": "7.4.0",
+      "n": 270,
+      "pf": 0.4555555556
+    },
+    {
+      "order_date": "2026-08-28T00:00:00.000",
+      "city": "Kolkata",
+      "platform": "android",
+      "app_version": "7.4.0",
+      "n": 266,
+      "pf": 0.454887218
+    },
+    {
+      "order_date": "2026-08-29T00:00:00.000",
+      "city": "Kolkata",
+      "platform": "android",
+      "app_version": "7.4.0",
+      "n": 327,
+      "pf": 0.4434250765
+    }
+  ]
+}
