@@ -1,0 +1,9 @@
+warehouse.duckdb
+warehouse.duckdb.wal
+__pycache__/
+*.pyc
+.venv/
+.env
+data/raw/*.csv
+data/raw/*.zip
+.DS_Store
