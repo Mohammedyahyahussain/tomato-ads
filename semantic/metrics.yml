@@ -1,0 +1,275 @@
+# Semantic layer for the Tomato Ads AI analyst.
+# Every number the analyst returns is compiled from these definitions, so the answers match the
+# warehouse, the dashboards and the report. Decisions and reasons: docs/metric_definitions.md
+
+week_definition: "Calendar week Monday-Sunday. week_num 1 = 6-12 Apr 2026, week 21 = 24-30 Aug 2026, week 26 = 28 Sep-4 Oct 2026."
+data_window: "2026-04-06 to 2026-10-04 (IST)"
+
+tables:
+  fct_orders:
+    description: One row per order attempt (deduplicated). GMV only on delivered orders.
+    date_column: order_date
+    dims: {city: city, cuisine: cuisine, restaurant: restaurant_id, week: week_num, month: "strftime(order_date, '%Y-%m')",
+           date: order_date, platform: platform, app_version: app_version, payment_method: payment_method,
+           status: status, post_launch: is_post_launch, objective: attributed_objective}
+  fct_ad_clicks:
+    description: One row per valid Boost click (inside campaign dates).
+    date_column: click_date
+    dims: {city: city, cuisine: cuisine, restaurant: restaurant_id, week: week_num, month: "strftime(click_date, '%Y-%m')",
+           date: click_date, platform: platform, campaign: campaign_id, objective: objective}
+  fct_ad_impressions:
+    description: Campaign x day impressions served and viewable.
+    date_column: date
+    dims: {city: city, cuisine: cuisine, restaurant: restaurant_id, week: week_num, month: "strftime(date, '%Y-%m')",
+           date: date, campaign: campaign_id, objective: objective}
+  fct_sessions:
+    description: App sessions (traffic) by city x day x platform x app version.
+    date_column: date
+    dims: {city: city, week: week_num, month: "strftime(date, '%Y-%m')", date: date, platform: platform, app_version: app_version}
+  dim_campaign:
+    description: One row per Boost campaign.
+    date_column: start_date
+    dims: {city: city, cuisine: cuisine, restaurant: restaurant_id, objective: objective, campaign: campaign_id}
+
+# Each metric = components (one aggregate on one table) + an expression over the components.
+metrics:
+  gmv:
+    label: GMV
+    unit: inr
+    description: Value of delivered orders (items value, before discount, excluding delivery fee).
+    synonyms: [gmv, gross merchandise value, gross sales, total sales, order value total, total order value, revenue from orders]
+    components: {gmv: {table: fct_orders, agg: "sum(gmv_inr)"}}
+    expr: gmv
+  orders:
+    label: Delivered orders
+    unit: count
+    description: Number of delivered orders.
+    synonyms: [orders, delivered orders, order count, number of orders]
+    components: {orders: {table: fct_orders, agg: "count(*) filter (where is_delivered)"}}
+    expr: orders
+  order_attempts:
+    label: Order attempts
+    unit: count
+    description: All order attempts including cancelled and payment-failed.
+    synonyms: [order attempts, all orders, total order attempts, attempts]
+    components: {attempts: {table: fct_orders, agg: "count(*)"}}
+    expr: attempts
+  aov:
+    label: Average order value
+    unit: inr
+    description: GMV / delivered orders.
+    synonyms: [aov, average order value, avg order value, basket size, average basket]
+    components: {gmv: {table: fct_orders, agg: "sum(gmv_inr)"}, orders: {table: fct_orders, agg: "count(*) filter (where is_delivered)"}}
+    expr: "gmv / nullif(orders, 0)"
+  cancellation_rate:
+    label: Cancellation rate
+    unit: ratio
+    description: Cancelled order attempts / all order attempts.
+    synonyms: [cancellation rate, cancel rate, share cancelled, cancelled share, cancellations]
+    components: {c: {table: fct_orders, agg: "count(*) filter (where status = 'cancelled')"}, a: {table: fct_orders, agg: "count(*)"}}
+    expr: "c * 1.0 / nullif(a, 0)"
+  payment_failure_rate:
+    label: Payment failure rate
+    unit: ratio
+    description: Payment-failed attempts / all order attempts.
+    synonyms: [payment failure rate, payment failures, failed payments, payment failed, payment fail rate]
+    components: {f: {table: fct_orders, agg: "count(*) filter (where status = 'payment_failed')"}, a: {table: fct_orders, agg: "count(*)"}}
+    expr: "f * 1.0 / nullif(a, 0)"
+  customers:
+    label: Ordering customers
+    unit: count
+    description: Distinct customers with at least one delivered order.
+    synonyms: [customers, unique customers, distinct customers, users who ordered, buyers]
+    components: {n: {table: fct_orders, agg: "count(distinct customer_id) filter (where is_delivered)"}}
+    expr: n
+  sessions:
+    label: App sessions
+    unit: count
+    description: App sessions (traffic).
+    synonyms: [sessions, traffic, app sessions, visits]
+    components: {s: {table: fct_sessions, agg: "sum(sessions)"}}
+    expr: s
+  session_conversion:
+    label: Session-to-order conversion
+    unit: ratio
+    description: Delivered orders / app sessions (used in the GMV decomposition).
+    synonyms: [session conversion, app conversion, traffic conversion, orders per session, session to order]
+    components: {o: {table: fct_orders, agg: "count(*) filter (where is_delivered)"}, s: {table: fct_sessions, agg: "sum(sessions)"}}
+    expr: "o * 1.0 / nullif(s, 0)"
+  ad_spend:
+    label: Ad spend
+    unit: inr
+    description: What restaurants paid for valid Boost clicks.
+    synonyms: [ad spend, spend, spent, boost spend, ad revenue, advertising spend, cost, budget spent]
+    components: {spend: {table: fct_ad_clicks, agg: "sum(cost_inr)"}}
+    expr: spend
+  clicks:
+    label: Boost clicks
+    unit: count
+    description: Valid Boost clicks.
+    synonyms: [clicks, ad clicks, boost clicks]
+    components: {clicks: {table: fct_ad_clicks, agg: "count(*)"}}
+    expr: clicks
+  impressions:
+    label: Impressions served
+    unit: count
+    description: Boost impressions served.
+    synonyms: [impressions, ad impressions, impressions served, views]
+    components: {imp: {table: fct_ad_impressions, agg: "sum(impressions)"}}
+    expr: imp
+  viewable_impressions:
+    label: Viewable impressions
+    unit: count
+    description: Boost impressions that were viewable.
+    synonyms: [viewable impressions, viewable]
+    components: {v: {table: fct_ad_impressions, agg: "sum(viewable_impressions)"}}
+    expr: v
+  ctr:
+    label: CTR
+    unit: ratio
+    description: Valid clicks / impressions served.
+    synonyms: [ctr, click through rate, click-through rate, clickthrough]
+    components: {clicks: {table: fct_ad_clicks, agg: "count(*)"}, imp: {table: fct_ad_impressions, agg: "sum(impressions)"}}
+    expr: "clicks * 1.0 / nullif(imp, 0)"
+  viewable_ctr:
+    label: Viewable CTR
+    unit: ratio
+    description: Valid clicks / viewable impressions.
+    synonyms: [viewable ctr]
+    components: {clicks: {table: fct_ad_clicks, agg: "count(*)"}, v: {table: fct_ad_impressions, agg: "sum(viewable_impressions)"}}
+    expr: "clicks * 1.0 / nullif(v, 0)"
+  conversion_rate:
+    label: Click conversion rate
+    unit: ratio
+    description: Share of Boost clicks followed by a delivered order from the same customer at the same restaurant within 24h.
+    synonyms: [conversion rate, click conversion, converts, conversion, cvr, clicks that led to an order, share of clicks]
+    components: {cvr: {table: fct_ad_clicks, agg: "avg(led_to_order_24h::int)"}}
+    expr: cvr
+  cpc:
+    label: Cost per click
+    unit: inr
+    description: Ad spend / clicks.
+    synonyms: [cpc, cost per click, average cpc]
+    components: {spend: {table: fct_ad_clicks, agg: "sum(cost_inr)"}, clicks: {table: fct_ad_clicks, agg: "count(*)"}}
+    expr: "spend / nullif(clicks, 0)"
+  attributed_orders:
+    label: Attributed orders
+    unit: count
+    description: Delivered orders with a Boost click by the same customer on the same restaurant in the previous 24h (last click).
+    synonyms: [attributed orders, ad orders, orders from ads, ad-driven orders, boost orders]
+    components: {n: {table: fct_orders, agg: "count(*) filter (where is_attributed and is_delivered)"}}
+    expr: n
+  attributed_gmv:
+    label: Attributed GMV
+    unit: inr
+    description: GMV of attributed orders.
+    synonyms: [attributed gmv, attributed revenue, ad revenue generated, gmv from ads, revenue driven by ads]
+    components: {g: {table: fct_orders, agg: "sum(gmv_inr) filter (where is_attributed)"}}
+    expr: g
+  roas:
+    label: ROAS (sales / naive, 24h last-click)
+    unit: multiple
+    description: Attributed GMV / ad spend. This is how sales measures it (about 3.1x). It is NOT incremental.
+    synonyms: [roas, return on ad spend, naive roas, sales roas, attributed roas]
+    components: {g: {table: fct_orders, agg: "sum(gmv_inr) filter (where is_attributed)"}, spend: {table: fct_ad_clicks, agg: "sum(cost_inr)"}}
+    expr: "g / nullif(spend, 0)"
+  attributed_order_share:
+    label: Share of delivered orders attributed to Boost
+    unit: ratio
+    description: Attributed delivered orders / all delivered orders.
+    synonyms: [attributed order share, share of orders from ads, ad order share]
+    components: {a: {table: fct_orders, agg: "count(*) filter (where is_attributed and is_delivered)"}, o: {table: fct_orders, agg: "count(*) filter (where is_delivered)"}}
+    expr: "a * 1.0 / nullif(o, 0)"
+  attributed_gmv_share:
+    label: Share of GMV attributed to Boost
+    unit: ratio
+    description: Attributed GMV / total GMV.
+    synonyms: [attributed gmv share, share of gmv from ads]
+    components: {a: {table: fct_orders, agg: "sum(gmv_inr) filter (where is_attributed)"}, g: {table: fct_orders, agg: "sum(gmv_inr)"}}
+    expr: "a / nullif(g, 0)"
+  campaigns:
+    label: Campaigns
+    unit: count
+    description: Number of Boost campaigns.
+    synonyms: [campaigns, number of campaigns, campaign count]
+    components: {n: {table: dim_campaign, agg: "count(*)"}}
+    expr: n
+  advertisers:
+    label: Advertising restaurants
+    unit: count
+    description: Restaurants with at least one valid Boost click.
+    synonyms: [advertisers, restaurants that ran boost, restaurants advertising, restaurants using boost, boosted restaurants]
+    components: {n: {table: fct_ad_clicks, agg: "count(distinct restaurant_id)"}}
+    expr: n
+  restaurants:
+    label: Restaurants with orders
+    unit: count
+    description: Restaurants with at least one delivered order.
+    synonyms: [restaurants, number of restaurants, restaurant count]
+    components: {n: {table: fct_orders, agg: "count(distinct restaurant_id) filter (where is_delivered)"}}
+    expr: n
+
+# Pre-computed causal results (not a simple SQL aggregate). Source: analysis/incrementality.py
+causal:
+  incremental_roas:
+    synonyms: [incremental roas, iroas, true roas, real roas, causal roas, incremental return]
+  incremental_orders:
+    synonyms: [incremental orders, extra orders, lift, incremental lift, incrementality]
+
+entities:
+  city:
+    Bengaluru: [bengaluru, bangalore, blr]
+    Hyderabad: [hyderabad, hyd]
+    Pune: [pune]
+    Chennai: [chennai, madras]
+    Mumbai: [mumbai, bombay]
+    Delhi: [delhi, new delhi, ncr]
+    Kolkata: [kolkata, calcutta]
+    Ahmedabad: [ahmedabad, amdavad]
+    Jaipur: [jaipur]
+  cuisine:
+    Biryani: [biryani]
+    Chinese: [chinese]
+    Desserts: [desserts, dessert]
+    Healthy: [healthy]
+    North Indian: [north indian]
+    Pizza: [pizza]
+    South Indian: [south indian]
+    Street Food: [street food]
+  platform:
+    android: [android]
+    ios: [ios, iphone]
+    web: [web, website, desktop]
+  status:
+    delivered: [delivered]
+    cancelled: [cancelled, canceled]
+    payment_failed: [payment failed, payment_failed]
+  objective:
+    orders: [orders objective, objective orders, orders campaigns, order campaigns]
+    visibility: [visibility]
+  payment_method:
+    UPI: [upi]
+    card: [card, credit card, debit card]
+    COD: [cod, cash on delivery, cash]
+    wallet: [wallet]
+  month:
+    "2026-04": [april, apr]
+    "2026-05": [may]
+    "2026-06": [june, jun]
+    "2026-07": [july, jul]
+    "2026-08": [august, aug]
+    "2026-09": [september, sept, sep]
+    "2026-10": [october, oct]
+
+dimensions:
+  city: [city, cities]
+  cuisine: [cuisine]
+  restaurant: [restaurant, advertiser]
+  week: [week, weekly]
+  month: [month, monthly]
+  date: [day, daily, date]
+  platform: [platform, device]
+  app_version: [app version, version]
+  payment_method: [payment method, payment type]
+  campaign: [campaign]
+  objective: [objective]
