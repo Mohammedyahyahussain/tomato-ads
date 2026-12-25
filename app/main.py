@@ -44,7 +44,7 @@ def api_chat(body: Ask):
 def api_ask_get(question: str = ""):
     return JSONResponse(ask(question).api())
 
-@app.get("/health")
+@app.api_route("/health", methods=["GET", "HEAD"])  # HEAD too: uptime monitors check with HEAD
 def health():
     return {"ok": True}
 
@@ -136,7 +136,7 @@ def dash_restaurant(restaurant_id: str = Query(...)):
 def page(name):
     return HTMLResponse((STATIC / name).read_text())
 
-@app.get("/", response_class=HTMLResponse)
+@app.api_route("/", methods=["GET", "HEAD"], response_class=HTMLResponse)
 def home(): return page("index.html")
 
 @app.get("/ads", response_class=HTMLResponse)
